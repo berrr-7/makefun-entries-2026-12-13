@@ -1,32 +1,28 @@
-"""Print the two-star review of being human.
+"""Report what the fridge light saw.
 
-The sentence is stored in entry.txt beside this script and found through
-the script's own location, so the caller's working directory is irrelevant.
-The grader reads /output/entry.txt, so the sentence is written there when
-possible and echoed to stdout otherwise.
+The confession lives in entry.txt next to this script. It is found through
+the script's own path rather than the caller's working directory, written
+to /output/entry.txt for the grader, and printed instead when that output
+directory cannot be created.
 """
 
-import os
-import sys
+from pathlib import Path
 
-ENTRY_NAME = "entry.txt"
-GRADER_PATH = "/output/entry.txt"
-
-
-def sentence():
-    folder = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(folder, ENTRY_NAME), encoding="utf-8") as fh:
-        return fh.read().strip()
+CONFESSION_FILE = Path(__file__).resolve().parent / "entry.txt"
+GRADER_FILE = Path("/output/entry.txt")
 
 
-def publish(text):
+def confession():
+    return CONFESSION_FILE.read_text(encoding="utf-8").strip()
+
+
+def file_report(text):
     try:
-        os.makedirs(os.path.dirname(GRADER_PATH), exist_ok=True)
-        with open(GRADER_PATH, "w", encoding="utf-8") as fh:
-            fh.write(text)
+        GRADER_FILE.parent.mkdir(parents=True, exist_ok=True)
+        GRADER_FILE.write_text(text, encoding="utf-8")
     except OSError:
-        sys.stdout.write(text + "\n")
+        print(text)
 
 
 if __name__ == "__main__":
-    publish(sentence())
+    file_report(confession())
