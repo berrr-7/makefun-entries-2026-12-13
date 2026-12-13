@@ -1,35 +1,28 @@
-"""Entry program: emit the one-line review stored beside this file.
+"""Emit the wallet's one-star review.
 
-The line lives in entry.txt in the same directory as this script, so the
-program works no matter which directory it is launched from. In the grading
-sandbox the line is written to /output/entry.txt; anywhere that path cannot
-be created, the line is printed to stdout instead.
+The review text sits in entry.txt next to this script. It is located through
+the script's own path, never the caller's working directory, then written to
+/output/entry.txt for the grader. Outside the sandbox, where /output may not
+be creatable, the line goes to stdout instead.
 """
 
-import os
+from pathlib import Path
 
-OUTPUT_PATH = "/output/entry.txt"
-
-
-def load_line():
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    entry_path = os.path.join(script_dir, "entry.txt")
-    with open(entry_path, encoding="utf-8") as handle:
-        return handle.read().strip()
+HERE = Path(__file__).resolve().parent
+DESTINATION = Path("/output/entry.txt")
 
 
-def emit(line):
+def read_review():
+    return (HERE / "entry.txt").read_text(encoding="utf-8").strip()
+
+
+def deliver(text):
     try:
-        os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-        with open(OUTPUT_PATH, "w", encoding="utf-8") as handle:
-            handle.write(line)
+        DESTINATION.parent.mkdir(parents=True, exist_ok=True)
+        DESTINATION.write_text(text, encoding="utf-8")
     except OSError:
-        print(line)
-
-
-def main():
-    emit(load_line())
+        print(text)
 
 
 if __name__ == "__main__":
-    main()
+    deliver(read_review())
