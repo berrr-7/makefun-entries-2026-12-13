@@ -1,28 +1,32 @@
-"""Emit the wallet's one-star review.
+"""Print the two-star review of being human.
 
-The review text sits in entry.txt next to this script. It is located through
-the script's own path, never the caller's working directory, then written to
-/output/entry.txt for the grader. Outside the sandbox, where /output may not
-be creatable, the line goes to stdout instead.
+The sentence is stored in entry.txt beside this script and found through
+the script's own location, so the caller's working directory is irrelevant.
+The grader reads /output/entry.txt, so the sentence is written there when
+possible and echoed to stdout otherwise.
 """
 
-from pathlib import Path
+import os
+import sys
 
-HERE = Path(__file__).resolve().parent
-DESTINATION = Path("/output/entry.txt")
-
-
-def read_review():
-    return (HERE / "entry.txt").read_text(encoding="utf-8").strip()
+ENTRY_NAME = "entry.txt"
+GRADER_PATH = "/output/entry.txt"
 
 
-def deliver(text):
+def sentence():
+    folder = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(folder, ENTRY_NAME), encoding="utf-8") as fh:
+        return fh.read().strip()
+
+
+def publish(text):
     try:
-        DESTINATION.parent.mkdir(parents=True, exist_ok=True)
-        DESTINATION.write_text(text, encoding="utf-8")
+        os.makedirs(os.path.dirname(GRADER_PATH), exist_ok=True)
+        with open(GRADER_PATH, "w", encoding="utf-8") as fh:
+            fh.write(text)
     except OSError:
-        print(text)
+        sys.stdout.write(text + "\n")
 
 
 if __name__ == "__main__":
-    deliver(read_review())
+    publish(sentence())
