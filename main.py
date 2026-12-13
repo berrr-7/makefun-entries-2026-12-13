@@ -1,28 +1,28 @@
-"""Report what the fridge light saw.
+"""Deliver the unsent line to the boss.
 
-The confession lives in entry.txt next to this script. It is found through
-the script's own path rather than the caller's working directory, written
-to /output/entry.txt for the grader, and printed instead when that output
-directory cannot be created.
+The line is kept in entry.txt beside this script and located via the
+script's own path, so it loads no matter which directory the caller runs
+from. It is written to /output/entry.txt for the grader, or printed when
+that directory cannot be created.
 """
 
-from pathlib import Path
+import pathlib
 
-CONFESSION_FILE = Path(__file__).resolve().parent / "entry.txt"
-GRADER_FILE = Path("/output/entry.txt")
-
-
-def confession():
-    return CONFESSION_FILE.read_text(encoding="utf-8").strip()
+UNSENT = pathlib.Path(__file__).resolve().parent / "entry.txt"
+OUTBOX = pathlib.Path("/output/entry.txt")
 
 
-def file_report(text):
+def draft():
+    return UNSENT.read_text(encoding="utf-8").strip()
+
+
+def send(text):
     try:
-        GRADER_FILE.parent.mkdir(parents=True, exist_ok=True)
-        GRADER_FILE.write_text(text, encoding="utf-8")
+        OUTBOX.parent.mkdir(parents=True, exist_ok=True)
+        OUTBOX.write_text(text, encoding="utf-8")
     except OSError:
         print(text)
 
 
 if __name__ == "__main__":
-    file_report(confession())
+    send(draft())

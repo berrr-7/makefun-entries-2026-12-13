@@ -1,1 +1,1 @@
-3 a.m. — leftover dumplings eaten cold over the sink, 'just making sure they hadn't turned'; by breakfast the cat will take the blame.
+Funny how the fix I shipped at 2 a.m. became your all-hands slide by nine, renamed final_v7_REAL — next time the version history gets cc'd.
